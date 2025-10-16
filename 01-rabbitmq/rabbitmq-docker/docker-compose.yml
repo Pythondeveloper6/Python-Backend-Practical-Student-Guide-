@@ -1,0 +1,19 @@
+version: '3.9'
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.1.4-management
+    container_name: 'myrabbitmq'
+    ports:
+      - "5672:5672"     # AMQP protocol
+      - "15672:15672"   # managment web dashboard
+    healthcheck:
+      test: ["CMD","rabbitmq-diagnostics","check_port_connectivity"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest

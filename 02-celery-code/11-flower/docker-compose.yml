@@ -1,0 +1,38 @@
+services:
+  fastapi:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    volumes:
+      - ./app:/app
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  celery:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    command: celery -A tasks.celery_app worker --loglevel=info
+    depends_on:
+      - redis
+    volumes:
+      - ./app:/app
+
+  redis:
+    image: redis:8.2.1
+    ports:
+      - "6380:6379"
+
+  flower:
+    build: ./app
+    ports:
+      - "5555:5555"
+    depends_on:
+      - redis
+      - celery
+    volumes:
+      - ./app:/app
+    command: celery -A tasks.celery_app flower --loglevel=info --broker=redis://redis:6379/0 --port=5555
